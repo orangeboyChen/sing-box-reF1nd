@@ -38,7 +38,27 @@ func (h *httpHandler) ServeHTTP(writer http.ResponseWriter, request *http.Reques
 			"endpoints": h.manager.capabilities().Endpoints,
 		})
 	case "/capabilities":
-		writeJSON(writer, http.StatusOK, h.manager.capabilities())
+		c := h.manager.capabilities()
+		m := h.manager
+		s := m.snapshot.Load()
+		c.Kernel = kernelCapability{Enabled: m.interval > 0, Available: s != nil, Allowed: m.interval > 0, Interval: int(m.interval.Seconds())}
+		if c.Kernel.Enabled && c.Kernel.Allowed {
+			c.Endpoints = append(c.Endpoints, "kernel")
+		}
+		writeJSON(writer, 200, c)
+	case "/kernel":
+		writer.Header().Set("Cache-Control", "no-store")
+		m := h.manager
+		if m.interval == 0 {
+			writeError(writer, 404, "disabled", "disabled", "", "")
+			return
+		}
+		s := m.snapshot.Load()
+		if s == nil {
+			writeError(writer, 503, "unavailable", "unavailable", "", "")
+			return
+		}
+		writeJSON(writer, 200, s)
 	case "/metrics":
 		h.metrics(writer)
 	case "/status":

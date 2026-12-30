@@ -88,17 +88,18 @@ type Event struct {
 }
 
 type Capabilities struct {
-	APIVersion          int      `json:"apiVersion"`
-	Endpoints           []string `json:"endpoints"`
-	TopDimensions       []string `json:"topDimensions"`
-	SensitiveDimensions []string `json:"sensitiveDimensions"`
-	ExposeSensitive     bool     `json:"exposeSensitive"`
-	RecentLimit         int      `json:"recentLimit"`
-	RecentTTL           string   `json:"recentTTL"`
-	TopKLimit           int      `json:"topKLimit"`
-	ActivePageLimit     int      `json:"activePageLimit"`
-	CursorPagination    bool     `json:"cursorPagination"`
-	EventReplay         bool     `json:"eventReplay"`
+	Kernel              kernelCapability `json:"kernel"`
+	APIVersion          int              `json:"apiVersion"`
+	Endpoints           []string         `json:"endpoints"`
+	TopDimensions       []string         `json:"topDimensions"`
+	SensitiveDimensions []string         `json:"sensitiveDimensions"`
+	ExposeSensitive     bool             `json:"exposeSensitive"`
+	RecentLimit         int              `json:"recentLimit"`
+	RecentTTL           string           `json:"recentTTL"`
+	TopKLimit           int              `json:"topKLimit"`
+	ActivePageLimit     int              `json:"activePageLimit"`
+	CursorPagination    bool             `json:"cursorPagination"`
+	EventReplay         bool             `json:"eventReplay"`
 }
 
 type APIError struct {

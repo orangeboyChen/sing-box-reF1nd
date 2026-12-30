@@ -1,0 +1,3 @@
+{"rows":[{"protocol":"tcp","zone":0,"state":"ESTABLISHED","dnat":true,"snat":false,
+"original":{"src":"192.0.2.1:30725","dst":"198.51.100.2:12011","packets":"1602","bytes":"709257","bytesPerSecond":null},
+"reply":{"src":"203.0.113.3:12011","dst":"192.0.2.1:30725","packets":"2125","bytes":"514336","bytesPerSecond":null}}],"truncated":false}
