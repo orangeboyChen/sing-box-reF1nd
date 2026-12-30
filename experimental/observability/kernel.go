@@ -4,25 +4,12 @@ import (
 	"bufio"
 	"context"
 	"io"
-	"net/http"
 	"net/netip"
 	"os"
 	"strconv"
 	"strings"
 	"time"
 )
-
-// Management wraps a handler inside the existing management authentication middleware.
-type authKey struct{}
-
-func Management(next http.Handler, secret string) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if secret != "" && r.Header.Get("Authorization") == "Bearer "+secret {
-			r = r.WithContext(context.WithValue(r.Context(), authKey{}, true))
-		}
-		next.ServeHTTP(w, r)
-	})
-}
 
 type kernelCapability struct {
 	Enabled   bool `json:"enabled"`

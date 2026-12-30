@@ -1,7 +1,6 @@
-conntrack defaults to false. Enabling it exposes full tuples to authenticated management clients independently of expose_sensitive, which continues to govern proxy fields.
+conntrack defaults to false. Enabling it exposes full tuples to clients admitted by the existing management API independently of expose_sensitive, which continues to govern proxy fields.
 Enable experimental.observability with enabled and conntrack
-both true on Linux. conntrack_interval defaults to 5s (2s–1m). Configure a
-management secret and use Bearer authentication. GET /observability/v1/capabilities
+both true on Linux. conntrack_interval defaults to 5s (2s–1m). Configured secrets remain required. With an empty secret, every client that can reach the management API can read these details. GET /observability/v1/capabilities
 reports kernel.enabled, available (successful read), allowed and intervalSeconds.
 GET /observability/v1/kernel returns the latest shared sample (see testdata/kernel.json)
 or 503 if inaccessible. Only /proc/net/nf_conntrack in the service network

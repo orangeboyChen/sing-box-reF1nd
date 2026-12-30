@@ -153,7 +153,7 @@ func NewServer(ctx context.Context, logFactory log.ObservableFactory, options op
 		r.Mount("/rules", ruleRouter(s.router, s.dnsRouter))
 		r.Mount("/connections", connectionRouter(s.ctx, s.network, trafficManager))
 		if s.observability != nil {
-			r.Mount("/observability/v1", observability.Management(s.observability.Handler(), options.Secret))
+			r.Mount("/observability/v1", s.observability.Handler())
 		}
 		r.Mount("/providers/proxies", proxyProviderRouter(s))
 		r.Mount("/providers/rules", ruleProviderRouter(s.router))

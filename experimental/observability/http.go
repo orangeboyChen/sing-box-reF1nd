@@ -41,7 +41,7 @@ func (h *httpHandler) ServeHTTP(writer http.ResponseWriter, request *http.Reques
 		c := h.manager.capabilities()
 		m := h.manager
 		s := m.snapshot.Load()
-		c.Kernel = kernelCapability{Enabled: m.interval > 0, Available: s != nil, Allowed: m.interval > 0 && request.Context().Value(authKey{}) == true, Interval: int(m.interval.Seconds())}
+		c.Kernel = kernelCapability{Enabled: m.interval > 0, Available: s != nil, Allowed: m.interval > 0, Interval: int(m.interval.Seconds())}
 		if c.Kernel.Enabled && c.Kernel.Allowed {
 			c.Endpoints = append(c.Endpoints, "kernel")
 		}
@@ -49,10 +49,6 @@ func (h *httpHandler) ServeHTTP(writer http.ResponseWriter, request *http.Reques
 	case "/kernel":
 		writer.Header().Set("Cache-Control", "no-store")
 		m := h.manager
-		if request.Context().Value(authKey{}) != true {
-			writeError(writer, 403, "forbidden", "forbidden", "", "")
-			return
-		}
 		if m.interval == 0 {
 			writeError(writer, 404, "disabled", "disabled", "", "")
 			return
