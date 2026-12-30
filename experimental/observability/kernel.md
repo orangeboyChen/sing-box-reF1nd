@@ -1,5 +1,6 @@
-Enable experimental.observability with enabled, expose_sensitive and conntrack
-all true on Linux. conntrack_interval defaults to 5s (2s–1m). Configure a
+conntrack defaults to false. Enabling it exposes full tuples to authenticated management clients independently of expose_sensitive, which continues to govern proxy fields.
+Enable experimental.observability with enabled and conntrack
+both true on Linux. conntrack_interval defaults to 5s (2s–1m). Configure a
 management secret and use Bearer authentication. GET /observability/v1/capabilities
 reports kernel.enabled, available (successful read), allowed and intervalSeconds.
 GET /observability/v1/kernel returns the latest shared sample (see testdata/kernel.json)

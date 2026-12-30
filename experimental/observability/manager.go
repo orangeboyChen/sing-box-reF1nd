@@ -131,7 +131,7 @@ func (m *Manager) Start(stage adapter.StartStage) error {
 	m.startedAt = time.Now()
 	m.traffic.SetClosedConnectionsLimit(m.recentConnections)
 	m.traffic.SetConnectionObserver(m)
-	if m.interval > 0 && m.exposeSensitive && runtime.GOOS == "linux" {
+	if m.interval > 0 && runtime.GOOS == "linux" {
 		m.done = make(chan struct{})
 		go m.sampleKernel()
 	}

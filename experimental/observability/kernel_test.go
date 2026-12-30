@@ -2,6 +2,7 @@ package observability
 
 import (
 	"context"
+	"encoding/json"
 	"net/http/httptest"
 	"os"
 	"strings"
@@ -34,7 +35,10 @@ func TestKernel(t *testing.T) {
 	cancelCtx, cancel := context.WithCancel(ctx)
 	cancel()
 	require.Nil(t, readKernel(cancelCtx, strings.NewReader(line), nil, now))
-	m := &Manager{interval: 5 * time.Second, exposeSensitive: true}
+	m := newTestManager(t, false)
+	m.interval = 5 * time.Second
+	require.Empty(t, m.connectionFromMetadata(testMetadata()).Domain)
+	require.False(t, m.capabilities().ExposeSensitive)
 	m.snapshot.Store(first)
 	h := Management(&httpHandler{manager: m}, "fixture")
 	req := httptest.NewRequest("GET", "/observability/v1/kernel", nil)
@@ -45,6 +49,22 @@ func TestKernel(t *testing.T) {
 	w = httptest.NewRecorder()
 	h.ServeHTTP(w, req)
 	require.Equal(t, 200, w.Code)
+	for _, secret := range []string{"", "fixture"} {
+		handler := Management(m.Handler(), secret)
+		caps := httptest.NewRequest("GET", "/observability/v1/capabilities", nil)
+		caps.Header.Set("Authorization", "Bearer fixture")
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, caps)
+		var c Capabilities
+		require.NoError(t, json.Unmarshal(response.Body.Bytes(), &c))
+		require.False(t, c.ExposeSensitive)
+		require.Equal(t, secret != "", c.Kernel.Allowed)
+		if secret == "" {
+			denied := httptest.NewRecorder()
+			handler.ServeHTTP(denied, req)
+			require.Equal(t, 403, denied.Code)
+		}
+	}
 	fixture, err := os.ReadFile("testdata/kernel.json")
 	require.NoError(t, err)
 	require.JSONEq(t, string(fixture), w.Body.String())
