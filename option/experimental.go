@@ -12,6 +12,8 @@ type ExperimentalOptions struct {
 }
 
 type ObservabilityOptions struct {
+	Conntrack         bool               `json:"conntrack,omitempty"`
+	ConntrackInterval badoption.Duration `json:"conntrack_interval,omitempty"`
 	Enabled           bool               `json:"enabled,omitempty"`
 	RecentConnections int                `json:"recent_connections,omitempty"`
 	RecentTTL         badoption.Duration `json:"recent_ttl,omitempty"`

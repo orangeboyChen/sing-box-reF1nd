@@ -80,7 +80,7 @@ func (s *Service) Start(stage adapter.StartStage) error {
 	s.grpcServer = daemon.NewServer(s.startedService, s.options.Secret)
 	var observabilityHandler http.Handler
 	if observabilityService := service.FromContext[observability.Service](s.ctx); observabilityService != nil {
-		observabilityHandler = authenticateObservability(s.options.Secret, http.StripPrefix("/observability/v1", observabilityService.Handler()))
+		observabilityHandler = authenticateObservability(s.options.Secret, http.StripPrefix("/observability/v1", observability.Management(observabilityService.Handler(), s.options.Secret)))
 	}
 	if s.dashboard != nil {
 		err := s.dashboard.start()

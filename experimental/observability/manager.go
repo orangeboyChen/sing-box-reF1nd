@@ -45,6 +45,9 @@ type connectionStatistics struct {
 }
 
 type Manager struct {
+	interval             time.Duration
+	snapshot             atomic.Pointer[kernelSnapshot]
+	done                 chan struct{}
 	ctx                  context.Context
 	cancel               context.CancelFunc
 	logger               log.ContextLogger
@@ -85,8 +88,19 @@ func New(ctx context.Context, logger log.ContextLogger, traffic *trafficcontrol.
 	} else if topKSize > MaxTopKSize {
 		return nil, E.New("observability top_k_size must not exceed ", MaxTopKSize)
 	}
+	interval := time.Duration(options.ConntrackInterval)
+	if options.Conntrack {
+		if interval == 0 {
+			interval = 5 * time.Second
+		}
+		if interval < 2*time.Second || interval > time.Minute {
+			return nil, errors.New("conntrack_interval must be 2s to 1m")
+		}
+	} else {
+		interval = 0
+	}
 	ctx, cancel := context.WithCancel(ctx)
-	manager := &Manager{
+	manager := &Manager{interval: interval,
 		ctx:                  ctx,
 		cancel:               cancel,
 		logger:               logger,
@@ -117,12 +131,19 @@ func (m *Manager) Start(stage adapter.StartStage) error {
 	m.startedAt = time.Now()
 	m.traffic.SetClosedConnectionsLimit(m.recentConnections)
 	m.traffic.SetConnectionObserver(m)
+	if m.interval > 0 && m.exposeSensitive && runtime.GOOS == "linux" {
+		m.done = make(chan struct{})
+		go m.sampleKernel()
+	}
 	m.logger.Info("observability started with ", m.recentConnections, " recent connections in memory")
 	return nil
 }
 
 func (m *Manager) Close() error {
 	m.cancel()
+	if m.done != nil {
+		<-m.done
+	}
 	if m.started.Swap(false) {
 		m.traffic.SetConnectionObserver(nil)
 	}
